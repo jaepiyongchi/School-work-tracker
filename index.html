@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Task Tracker</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; padding: 20px; }
+        .container { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 100%; max-width: 500px; }
+        h2 { color: #1a1a1a; text-align: center; margin-bottom: 20px; }
+        .input-group { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+        input[type="text"], select { padding: 12px; border: 1px solid #ddd; border-radius: 6px; flex: 1; min-width: 150px; }
+        button.add-btn { padding: 10px 20px; background-color: #007bff; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        button.add-btn:hover { background-color: #0056b3; }
+        ul { list-style: none; padding: 0; }
+        li { background: #fff; border: 1px solid #eee; margin-bottom: 8px; padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; transition: 0.2s; }
+        .task-info { cursor: pointer; flex-grow: 1; }
+        .completed .task-text { text-decoration: line-through; color: #888; }
+        .tag { font-size: 0.75rem; padding: 3px 8px; border-radius: 12px; background: #e9ecef; color: #495057; margin-left: 8px; text-decoration: none !important; }
+        .delete-btn { background: #ff4757; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Academic Task Tracker</h2>
+    
+    <div class="input-group">
+        <input type="text" id="taskInput" placeholder="Task name (e.g., Module 1 Portfolio)">
+        <select id="categoryInput">
+            <option value="Module">Module</option>
+            <option value="Assessment">Assessment</option>
+            <option value="Research">Research</option>
+            <option value="Art/Project">Art/Project</option>
+        </select>
+        <button class="add-btn" onclick="addTask()">Add Task</button>
+    </div>
+
+    <ul id="taskList"></ul>
+</div>
+
+<script>
+    // Load tasks from Local Storage when page opens
+    document.addEventListener('DOMContentLoaded', getTasks);
+
+    function addTask() {
+        const taskInput = document.getElementById('taskInput');
+        const categoryInput = document.getElementById('categoryInput');
+        
+        if (taskInput.value === '') return;
+
+        const taskObj = {
+            id: Date.now(),
+            text: taskInput.value,
+            category: categoryInput.value,
+            completed: false
+        };
+
+        createTaskElement(taskObj);
+        saveLocalTask(taskObj);
+        taskInput.value = '';
+    }
+
+    function createTaskElement(task) {
+        const li = document.createElement('li');
+        li.setAttribute('data-id', task.id);
+        if (task.completed) li.classList.add('completed');
+
+        li.innerHTML = `
+            <div class="task-info" onclick="toggleComplete(${task.id})">
+                <span class="task-text">${task.text}</span>
+                <span class="tag">${task.category}</span>
+            </div>
+            <button class="delete-btn" onclick="removeTask(${task.id})">Delete</button>
+        `;
+        document.getElementById('taskList').appendChild(li);
+    }
+
+    function toggleComplete(id) {
+        let tasks = JSON.parse(localStorage.getItem('tasks'));
+        tasks = tasks.map(t => t.id === id ? {...t, completed: !t.completed} : t);
+        localStorage.setItem('tasks', JSON.stringify(tasks));
+        location.reload(); // Refresh to show changes
+    }
+
+    function saveLocalTask(task) {
+        let tasks = localStorage.getItem('tasks') ? JSON.parse(localStorage.getItem('tasks')) : [];
+        tasks.push(task);
+        localStorage.setItem('tasks', JSON.stringify(tasks));
+    }
+
+    function getTasks() {
+        let tasks = localStorage.getItem('tasks') ? JSON.parse(localStorage.getItem('tasks')) : [];
+        tasks.forEach(task => createTaskElement(task));
+    }
+
+    function removeTask(id) {
+        let tasks = JSON.parse(localStorage.getItem('tasks'));
+        tasks = tasks.filter(t => t.id !== id);
+        localStorage.setItem('tasks', JSON.stringify(tasks));
+        document.querySelector(`[data-id="${id}"]`).remove();
+    }
+</script>
+
+</body>
+</html>
